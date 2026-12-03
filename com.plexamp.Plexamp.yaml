@@ -144,9 +144,9 @@ modules:
       # to: the two archives have identical layouts, down to all sixteen BASS
       # plug-ins and the cacert path.
       - type: file
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-beta.6-x86_64.AppImage
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-beta.7-x86_64.AppImage
         dest-filename: Plexamp.AppImage
-        sha256: ca5327a59e4007009091112afef0fc4b3aac3d9a46a7d1c8879407d0aca1c9c7
+        sha256: 748a6b9c536391ba64080ea1127a539d98b471e15af5d84096f9027f251c9a84
         only-arches: [x86_64]
         x-checker-data:
           type: json
@@ -161,9 +161,9 @@ modules:
       # update commit. This entry is still checked and still bumped, it just
       # does not get a vote on what the release is called.
       - type: file
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-beta.6-aarch64.AppImage
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-beta.7-aarch64.AppImage
         dest-filename: Plexamp.AppImage
-        sha256: b85b0573b4b60e20a744f39e0397366a61d27223b3af40def64bfd5e0093ef9c
+        sha256: 7e733fe40c63e8dfd0a9f2f28f1605671f44221207fdfa936ebf83b5a07bc223
         only-arches: [aarch64]
         x-checker-data:
           type: json
