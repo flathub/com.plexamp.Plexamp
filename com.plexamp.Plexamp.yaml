@@ -46,10 +46,20 @@ modules:
         path: com.plexamp.Plexamp.metainfo.xml
 
       - type: file
-        url: https://plexamp.plex.tv/plexamp.plex.tv/desktop/Plexamp-4.13.2.AppImage
+        only-arches: [x86_64]
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-x86_64.AppImage
         dest-filename: Plexamp.AppImage
-        sha512: 5b0fd07cc8267a086d85fb867dce0f96feef50a2e290b7f847e488986e93b98834a43279a6cb87b5741ecd5d01bab5519ba790f8eae2f9818ad80e76b4291c7f
+        sha512: e30101dbd164dcdcf12bd417481dc1c95a1cddeb3b1278875e081ee0ab156d106d59123e71220682f371617e08fe077a1275b44db4ead2b6dce351ffdea190ed
         x-checker-data:
           is-main-source: true
           type: electron-updater
-          url: https://plexamp.plex.tv/plexamp.plex.tv/desktop/latest-linux.yml
+          url: https://plexamp.plex.tv/desktop/latest-linux.yml
+
+      - type: file
+        only-arches: [aarch64]
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-aarch64.AppImage
+        dest-filename: Plexamp.AppImage
+        sha512: 7275633ffba5beb35a25df7bccf3f801bdd29f17304b7dcfe904519402b9e324ef66542620ee2c00f2138e28e096bb43681d10a40367a6f92e055e19097c0a83
+        x-checker-data:
+          type: electron-updater
+          url: https://plexamp.plex.tv/desktop/latest-linux-arm64.yml
