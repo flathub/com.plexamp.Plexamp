@@ -26,12 +26,24 @@ modules:
     build-commands:
       - chmod +x Plexamp.AppImage
       - ./Plexamp.AppImage --appimage-extract
-      # DEBUG: show the AppImage layout, remove once names are fixed
-      - ls -la squashfs-root; grep -E '^(Exec|Icon)=' squashfs-root/*.desktop || true
+      # DEBUG round 2: find the Electron dir + AppRun env, remove once startplexamp is fixed
+      - |
+        cd squashfs-root
+        echo '--- AppRun'; cat AppRun
+        echo '--- hooks'; for h in apprun-hooks/*; do echo "## $h"; cat "$h"; done
+        echo '--- usr tree'; find usr -maxdepth 3 -not -path 'usr/share/locale*' -not -path 'usr/share/icons*' | sort
+        echo '--- electron markers'; find . \( -name Plexamp -o -name chrome-sandbox -o -name resources.pak -o -name app.asar \) -exec ls -la {} \;
+        echo '--- icons'; find usr/share/icons -name 'Plexamp.*'
+      # Desktop file (real file, not the top-level symlink)
       - desktop-file-edit --set-key="Exec" --set-value="startplexamp %U" --set-icon=${FLATPAK_ID}
-        --remove-key="X-AppImage-Version" squashfs-root/plexamp.desktop
-      - install -D squashfs-root/plexamp.desktop /app/share/applications/com.plexamp.Plexamp.desktop
-      - install -D squashfs-root/plexamp.svg /app/share/icons/hicolor/scalable/apps/com.plexamp.Plexamp.svg
+        --remove-key="X-AppImage-Version" squashfs-root/usr/share/applications/Plexamp.desktop
+      - install -D squashfs-root/usr/share/applications/Plexamp.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      # Icons: copy every hicolor size, renamed to the app ID
+      - |
+        for f in squashfs-root/usr/share/icons/hicolor/*/apps/Plexamp.*; do
+          size=$(basename "$(dirname "$(dirname "$f")")")
+          install -D "$f" "/app/share/icons/hicolor/${size}/apps/${FLATPAK_ID}.${f##*.}"
+        done
       - install -D com.plexamp.Plexamp.metainfo.xml -t /app/share/metainfo/
       - install -Dm755 startplexamp /app/bin/startplexamp
       # Seem to be leftovers from the build system:
@@ -53,15 +65,3 @@ modules:
         dest-filename: Plexamp.AppImage
         sha512: e30101dbd164dcdcf12bd417481dc1c95a1cddeb3b1278875e081ee0ab156d106d59123e71220682f371617e08fe077a1275b44db4ead2b6dce351ffdea190ed
         x-checker-data:
-          is-main-source: true
-          type: electron-updater
-          url: https://plexamp.plex.tv/desktop/latest-linux.yml
-
-      - type: file
-        only-arches: [aarch64]
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-aarch64.AppImage
-        dest-filename: Plexamp.AppImage
-        sha512: 7275633ffba5beb35a25df7bccf3f801bdd29f17304b7dcfe904519402b9e324ef66542620ee2c00f2138e28e096bb43681d10a40367a6f92e055e19097c0a83
-        x-checker-data:
-          type: electron-updater
-          url: https://plexamp.plex.tv/desktop/latest-linux-arm64.yml
