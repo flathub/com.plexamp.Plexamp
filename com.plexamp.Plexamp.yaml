@@ -1,24 +1,21 @@
 app-id: com.plexamp.Plexamp
 
-runtime: org.freedesktop.Platform
-runtime-version: &runtime-version '25.08'
-sdk: org.freedesktop.Sdk
-
-base: org.electronjs.Electron2.BaseApp
-base-version: *runtime-version
+# 4.50.x is a Tauri app (WebKitGTK 4.1), not Electron: use the GNOME runtime's WebKit.
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
 
 command: startplexamp
 separate-locales: false
 
 finish-args:
   - --socket=pulseaudio
-  - --socket=wayland
-  - --socket=fallback-x11
+  - --socket=x11 # upstream forces GDK_BACKEND=x11 (WebKit crashes on Wayland)
   - --share=ipc
   - --share=network
   - --device=dri # Needed for GPU acceleration
   - --own-name=org.mpris.MediaPlayer2.Plexamp
-  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons # resolve wayland cursor issues
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
 
 modules:
   - name: Plexamp
@@ -26,31 +23,31 @@ modules:
     build-commands:
       - chmod +x Plexamp.AppImage
       - ./Plexamp.AppImage --appimage-extract
-      # DEBUG round 2: find the Electron dir + AppRun env, remove once startplexamp is fixed
-      - |
-        cd squashfs-root
-        echo '--- AppRun'; cat AppRun
-        echo '--- hooks'; for h in apprun-hooks/*; do echo "## $h"; cat "$h"; done
-        echo '--- usr tree'; find usr -maxdepth 3 -not -path 'usr/share/locale*' -not -path 'usr/share/icons*' | sort
-        echo '--- electron markers'; find . \( -name Plexamp -o -name chrome-sandbox -o -name resources.pak -o -name app.asar \) -exec ls -la {} \;
-        echo '--- icons'; find usr/share/icons -name 'Plexamp.*'
-      # Desktop file (real file, not the top-level symlink)
+      # Desktop file
       - desktop-file-edit --set-key="Exec" --set-value="startplexamp %U" --set-icon=${FLATPAK_ID}
         --remove-key="X-AppImage-Version" squashfs-root/usr/share/applications/Plexamp.desktop
-      - install -D squashfs-root/usr/share/applications/Plexamp.desktop /app/share/applications/${FLATPAK_ID}.desktop
-      # Icons: copy every hicolor size, renamed to the app ID
+      - install -Dm644 squashfs-root/usr/share/applications/Plexamp.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      # Icons: file into hicolor by real pixel width (upstream ships a bogus "256x256@2" dir)
       - |
-        for f in squashfs-root/usr/share/icons/hicolor/*/apps/Plexamp.*; do
-          size=$(basename "$(dirname "$(dirname "$f")")")
-          install -D "$f" "/app/share/icons/hicolor/${size}/apps/${FLATPAK_ID}.${f##*.}"
+        for f in squashfs-root/usr/share/icons/hicolor/*/apps/Plexamp.png; do
+          w=$(od -An -tu1 -j16 -N4 "$f" | awk '{print $1*16777216+$2*65536+$3*256+$4}')
+          install -Dm644 "$f" "/app/share/icons/hicolor/${w}x${w}/apps/${FLATPAK_ID}.png"
         done
-      - install -D com.plexamp.Plexamp.metainfo.xml -t /app/share/metainfo/
+      - install -Dm644 com.plexamp.Plexamp.metainfo.xml -t /app/share/metainfo/
       - install -Dm755 startplexamp /app/bin/startplexamp
-      # Seem to be leftovers from the build system:
-      - find squashfs-root -depth \( -name .deps -o -name obj.target \) -exec rm -rfv
-        '{}' \;
-      # Move everything else:
-      - mv squashfs-root "${FLATPAK_DEST}/bin/plexamp"
+      # Drop the AppImage launcher and the bundled Ubuntu GTK/WebKit stack; the runtime provides them.
+      # Keep: the binary, Plexamp's own libs (BASS, treble), its resource dirs, and the tray libs.
+      - |
+        set -e
+        cd squashfs-root
+        rm -rf AppRun AppRun.wrapped apprun-hooks .DirIcon Plexamp.desktop Plexamp.png usr/share
+        cd usr/lib
+        find . -mindepth 1 -maxdepth 1           ! -name plexamp ! -name Plexamp           ! -name 'libbass*' ! -name libtreble.so           ! -name 'libappindicator3.so*' ! -name 'libdbusmenu-*'           -exec rm -rf {} +
+      - mkdir -p /app/lib && mv squashfs-root /app/lib/plexamp
+      # Fail the build if the binary needs anything the runtime doesn't have
+      - |
+        missing=$(LD_LIBRARY_PATH=/app/lib/plexamp/usr/lib/plexamp:/app/lib/plexamp/usr/lib           ldd /app/lib/plexamp/usr/bin/Plexamp | grep 'not found' || true)
+        if [ -n "$missing" ]; then echo "Missing libs:"; echo "$missing"; exit 1; fi
 
     sources:
       - type: file
@@ -65,3 +62,15 @@ modules:
         dest-filename: Plexamp.AppImage
         sha512: e30101dbd164dcdcf12bd417481dc1c95a1cddeb3b1278875e081ee0ab156d106d59123e71220682f371617e08fe077a1275b44db4ead2b6dce351ffdea190ed
         x-checker-data:
+          is-main-source: true
+          type: electron-updater
+          url: https://plexamp.plex.tv/desktop/latest-linux.yml
+
+      - type: file
+        only-arches: [aarch64]
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-aarch64.AppImage
+        dest-filename: Plexamp.AppImage
+        sha512: 7275633ffba5beb35a25df7bccf3f801bdd29f17304b7dcfe904519402b9e324ef66542620ee2c00f2138e28e096bb43681d10a40367a6f92e055e19097c0a83
+        x-checker-data:
+          type: electron-updater
+          url: https://plexamp.plex.tv/desktop/latest-linux-arm64.yml

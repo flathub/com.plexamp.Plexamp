@@ -1,3 +1,5 @@
-#!/usr/bin/env bash
-
-zypak-wrapper /app/bin/plexamp/plexamp "$@"
+#!/bin/sh
+# Mirrors the AppImage's linuxdeploy GTK hook: WebKit crashes on the Wayland backend.
+export GDK_BACKEND="${GDK_BACKEND:-x11}"
+export LD_LIBRARY_PATH="/app/lib/plexamp/usr/lib/plexamp:/app/lib/plexamp/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec /app/lib/plexamp/usr/bin/Plexamp "$@"
