@@ -26,6 +26,8 @@ modules:
     build-commands:
       - chmod +x Plexamp.AppImage
       - ./Plexamp.AppImage --appimage-extract
+      # DEBUG: show the AppImage layout, remove once names are fixed
+      - ls -la squashfs-root; grep -E '^(Exec|Icon)=' squashfs-root/*.desktop || true
       - desktop-file-edit --set-key="Exec" --set-value="startplexamp %U" --set-icon=${FLATPAK_ID}
         --remove-key="X-AppImage-Version" squashfs-root/plexamp.desktop
       - install -D squashfs-root/plexamp.desktop /app/share/applications/com.plexamp.Plexamp.desktop
