@@ -27,7 +27,7 @@ modules:
       - desktop-file-edit --set-key="Exec" --set-value="startplexamp %U" --set-icon=${FLATPAK_ID}
         --remove-key="X-AppImage-Version" squashfs-root/usr/share/applications/Plexamp.desktop
       - install -Dm644 squashfs-root/usr/share/applications/Plexamp.desktop /app/share/applications/${FLATPAK_ID}.desktop
-      # Icons: file into hicolor by real pixel width (upstream ships a bogus "256x256@2" dir)
+      # Icons: file into hicolor by real pixel width (upstream ships a bogus "256x256@2" dir.) 
       - |
         for f in squashfs-root/usr/share/icons/hicolor/*/apps/Plexamp.png; do
           w=$(od -An -tu1 -j16 -N4 "$f" | awk '{print $1*16777216+$2*65536+$3*256+$4}')
