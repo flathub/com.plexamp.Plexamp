@@ -2,7 +2,7 @@ app-id: com.plexamp.Plexamp
 
 # 4.50.x is a Tauri app (WebKitGTK 4.1), not Electron: use the GNOME runtime's WebKit.
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 
 command: startplexamp
