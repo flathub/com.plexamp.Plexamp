@@ -135,15 +135,15 @@ modules:
       # to: the two archives have identical layouts, down to all sixteen BASS
       # plug-ins and the cacert path.
       - type: file
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-x86_64.AppImage
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-x86_64.AppImage
         dest-filename: Plexamp.AppImage
-        sha256: d7eb1bdf923b2f3b56d37e03a027d5af9a8ba81881c70a4e819ca77ab7865d1c
+        sha256: 52feabe82942fbd3a27e77906f5cc5885ff194ed784be39efed43c2512922a9d
         only-arches: [x86_64]
         x-checker-data:
           type: json
           is-main-source: true
           url: https://plexamp.plex.tv/desktop/tauri-update.json
-          version-query: .version
+          version-query: .version | sub("-"; "~")
           url-query: .platforms["linux-x86_64"].url
           timestamp-query: .pub_date
 
@@ -152,13 +152,13 @@ modules:
       # update commit. This entry is still checked and still bumped, it just
       # does not get a vote on what the release is called.
       - type: file
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-aarch64.AppImage
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-aarch64.AppImage
         dest-filename: Plexamp.AppImage
-        sha256: 5c119621186b1bc22e579201bb23ef2d8af9ce9e2367ae32a86fc45a4a3e54e5
+        sha256: 578749f72c546864c4e354ecfae0ed653efd1cc3a0c1c24c0bb582c9987eab5a
         only-arches: [aarch64]
         x-checker-data:
           type: json
           url: https://plexamp.plex.tv/desktop/tauri-update.json
-          version-query: .version
+          version-query: .version | sub("-"; "~")
           url-query: .platforms["linux-aarch64"].url
           timestamp-query: .pub_date

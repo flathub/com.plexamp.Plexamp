@@ -97,6 +97,11 @@
     </screenshots>
 
     <releases>
+        <release version="4.75.0" date="2026-12-16">
+            <description>
+                <p>The first stable release of the rebuilt desktop app on Flathub: a new Linux app that renders through the GNOME runtime's WebKitGTK, with pins on Home, Signal Path, word-by-word lyrics and a sidebar you can put away.</p>
+            </description>
+        </release>
         <release version="4.50.20" date="2026-10-23">
             <description>
                 <p>Plexamp 4.50 is a ground-up rebuild of the desktop app. It renders through the system WebKitGTK from the GNOME runtime rather than a bundled browser, and its audio engine can open a DAC directly through ALSA.</p>
