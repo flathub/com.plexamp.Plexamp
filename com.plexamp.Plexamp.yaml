@@ -41,14 +41,10 @@ finish-args:
   - --share=network
   # Named destinations instead of --socket=session-bus, which the linter counts
   # as arbitrary D-Bus access. Everything Plexamp does on the session bus is one
-  # of these three:
-  #   the XDG notification service, which src/notify.rs calls directly;
-  #   MPRIS, where souvlaki registers org.mpris.MediaPlayer2.<dbus_name> and our
-  #   dbus_name is "plexamp", so the name is lower-case (the capitalised
-  #   spelling that used to sit here matched nothing, which went unnoticed
-  #   because full session-bus access made owning the right name moot);
-  - --talk-name=org.freedesktop.Notifications
-  - --own-name=org.mpris.MediaPlayer2.plexamp
+  # of these, and none needs a grant:
+  #   notifications, which the app posts through the notification portal;
+  #   MPRIS, which it registers as org.mpris.MediaPlayer2.com.plexamp.Plexamp,
+  #   its own app id, which the sandbox grants every app.
   #
   # Single instance needs no grant, but only because the app cooperates. The
   # plugin would otherwise own <bundle identifier>.SingleInstance, and
@@ -135,9 +131,9 @@ modules:
       # to: the two archives have identical layouts, down to all sixteen BASS
       # plug-ins and the cacert path.
       - type: file
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-x86_64.AppImage
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.1-x86_64.AppImage
         dest-filename: Plexamp.AppImage
-        sha256: 52feabe82942fbd3a27e77906f5cc5885ff194ed784be39efed43c2512922a9d
+        sha256: b1f70d771674ccbc96e9ea2dcaeb33030bcc1b88fb85fd4e84c47a503bfc0bc8
         only-arches: [x86_64]
         x-checker-data:
           type: json
@@ -152,9 +148,9 @@ modules:
       # update commit. This entry is still checked and still bumped, it just
       # does not get a vote on what the release is called.
       - type: file
-        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.0-aarch64.AppImage
+        url: https://plexamp.plex.tv/desktop/Plexamp-4.75.1-aarch64.AppImage
         dest-filename: Plexamp.AppImage
-        sha256: 578749f72c546864c4e354ecfae0ed653efd1cc3a0c1c24c0bb582c9987eab5a
+        sha256: 94f7adbd4b3d536c116f3a2c878befab6cc5cda85e18506ccec83a6141b1c781
         only-arches: [aarch64]
         x-checker-data:
           type: json

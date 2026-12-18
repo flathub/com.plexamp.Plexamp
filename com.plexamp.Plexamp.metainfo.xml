@@ -97,6 +97,11 @@
     </screenshots>
 
     <releases>
+        <release version="4.75.1" date="2026-12-17">
+            <description>
+                <p>Playlist sorting by date added and duration, fixes from the 5.0 betas, and media controls under the app's own name.</p>
+            </description>
+        </release>
         <release version="4.75.0" date="2026-12-16">
             <description>
                 <p>The first stable release of the rebuilt desktop app on Flathub: a new Linux app that renders through the GNOME runtime's WebKitGTK, with pins on Home, Signal Path, word-by-word lyrics and a sidebar you can put away.</p>
