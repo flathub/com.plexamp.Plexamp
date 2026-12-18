@@ -1,22 +1,23 @@
 app-id: com.plexamp.Plexamp
-
+ 
 # 4.50.x is a Tauri app (WebKitGTK 4.1), not Electron: use the GNOME runtime's WebKit.
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
-
+ 
 command: startplexamp
 separate-locales: false
-
+ 
 finish-args:
   - --socket=pulseaudio
-  - --socket=x11 # upstream forces GDK_BACKEND=x11 (WebKit crashes on Wayland)
+  - --socket=wayland
+  - --socket=fallback-x11
   - --share=ipc
   - --share=network
   - --device=dri # Needed for GPU acceleration
-  - --own-name=org.mpris.MediaPlayer2.Plexamp
+  - --own-name=org.mpris.MediaPlayer2.plexamp # 4.50 (Tauri) registers lowercase
   - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
-
+ 
 modules:
   - name: Plexamp
     buildsystem: simple
@@ -27,7 +28,7 @@ modules:
       - desktop-file-edit --set-key="Exec" --set-value="startplexamp %U" --set-icon=${FLATPAK_ID}
         --remove-key="X-AppImage-Version" squashfs-root/usr/share/applications/Plexamp.desktop
       - install -Dm644 squashfs-root/usr/share/applications/Plexamp.desktop /app/share/applications/${FLATPAK_ID}.desktop
-      # Icons: file into hicolor by real pixel width (upstream ships a bogus "256x256@2" dir.) 
+      # Icons: file into hicolor by real pixel width (upstream ships a bogus "256x256@2" dir)
       - |
         for f in squashfs-root/usr/share/icons/hicolor/*/apps/Plexamp.png; do
           w=$(od -An -tu1 -j16 -N4 "$f" | awk '{print $1*16777216+$2*65536+$3*256+$4}')
@@ -48,14 +49,14 @@ modules:
       - |
         missing=$(LD_LIBRARY_PATH=/app/lib/plexamp/usr/lib/plexamp:/app/lib/plexamp/usr/lib           ldd /app/lib/plexamp/usr/bin/Plexamp | grep 'not found' || true)
         if [ -n "$missing" ]; then echo "Missing libs:"; echo "$missing"; exit 1; fi
-
+ 
     sources:
       - type: file
         path: startplexamp
-
+ 
       - type: file
         path: com.plexamp.Plexamp.metainfo.xml
-
+ 
       - type: file
         only-arches: [x86_64]
         url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-x86_64.AppImage
@@ -65,7 +66,7 @@ modules:
           is-main-source: true
           type: electron-updater
           url: https://plexamp.plex.tv/desktop/latest-linux.yml
-
+ 
       - type: file
         only-arches: [aarch64]
         url: https://plexamp.plex.tv/desktop/Plexamp-4.50.20-aarch64.AppImage
@@ -74,3 +75,4 @@ modules:
         x-checker-data:
           type: electron-updater
           url: https://plexamp.plex.tv/desktop/latest-linux-arm64.yml
+ 
