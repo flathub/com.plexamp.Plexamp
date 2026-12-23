@@ -97,8 +97,11 @@
     </screenshots>
 
     <releases>
-        <release version="5.0.1~beta.3" date="2026-12-22">
+        <release version="5.0.1~beta.4" date="2026-12-23">
             <description></description>
+        </release>
+        <release version="5.0.1~beta.3" date="2026-12-22">
+            <description/>
         </release>
         <release version="5.0.1~beta.2" date="2026-12-21">
             <description/>
