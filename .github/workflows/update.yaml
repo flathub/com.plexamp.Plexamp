@@ -1,11 +1,20 @@
 name: Check for updates
 on:
   schedule: # for scheduling to work this file must be in the default branch
-  - cron: "0 * * * *" # run every hour
-  workflow_dispatch: # can be manually dispatched under GitHub's "Actions" tab 
+  - cron: "0 * * * *" # asks for hourly; GitHub throttles a quiet repo to every 8-9 hours
+  workflow_dispatch: # can be manually dispatched under GitHub's "Actions" tab, or by Plexamp's release
+  # Flathub's builder reports on a PR as a commit status. Reacting to it merges a passing update at once, rather than
+  # on the next scheduled run, which is hours away.
+  status:
 
 jobs:
   flatpak-external-data-checker:
+    # On a status event only the merge has work to do.
+    if: github.event_name != 'status'
+    # Merge what's ready first, so a PR the checker opens is cut from the branch as it now is. The other way round,
+    # merging the previous update moved the branch under the PR just opened, which then conflicted, was closed, and
+    # was reopened a run later: hours lost each time.
+    needs: auto-merge
     runs-on: ubuntu-latest
 
     strategy:
@@ -34,7 +43,8 @@ jobs:
   # failed simply stays open, which is the right outcome: the check is the
   # gate, not the click.
   auto-merge:
-    needs: flatpak-external-data-checker
+    # On a status event, only a passing one can make a PR mergeable.
+    if: github.event_name != 'status' || github.event.state == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,6 +87,17 @@ jobs:
                 echo "merged #$pr"
               else
                 echo "could not merge #$pr; leaving it open"
+              fi
+            elif [ "$mergeable" = "CONFLICTING" ]; then
+              # The checker never rebases its own PRs, so one the base branch moved
+              # on under stays unmergeable for good and holds every later update
+              # back. Close it, branch and all: the next run opens a fresh one from
+              # the branch as it is now.
+              if gh pr close "$pr" --delete-branch \
+                   --comment "Closed automatically: the base branch moved on and this no longer applies. The next check opens a fresh one."; then
+                echo "closed stale #$pr"
+              else
+                echo "could not close #$pr; leaving it open"
               fi
             fi
           done
