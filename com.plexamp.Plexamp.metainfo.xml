@@ -97,6 +97,9 @@
     </screenshots>
 
     <releases>
+        <release version="5.0.1" date="2026-12-25">
+            <description></description>
+        </release>
         <release version="4.75.1" date="2026-12-17">
             <description>
                 <p>Playlist sorting by date added and duration, fixes from the 5.0 betas, and media controls under the app's own name.</p>
@@ -113,7 +116,7 @@
             </description>
         </release>
         <release version="4.13.2" date="2026-04-29">
-            <description></description>
+            <description/>
         </release>
         <release version="4.13.1" date="2026-04-13">
             <description/>
